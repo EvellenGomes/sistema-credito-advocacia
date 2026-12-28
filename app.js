@@ -57,6 +57,10 @@ const opcoes = (l, atual, chave, k = '') => `<div class="linha" style="justify-c
 const campo = (n, rotulo, extra = '') => `<label>${rotulo}<input name="${n}" ${extra}></label>`;
 // O nome das empresas vem da aba Config e só aparece depois do login.
 const empresa = (chave, padrao) => esc(D.config['nome_' + chave] || padrao);
+const grupo = (chave, padrao) => {
+  const logo = String(D.config['logo_' + chave] || '');
+  return /^data:image\/(png|jpeg|webp);base64,[\w+/=]+$/.test(logo) ? `<img class="logo" src="${logo}" alt="${empresa(chave, padrao)}">` : `<small>${empresa(chave, padrao)}</small>`;
+};
 const temCredito = () => D.usuario.perfil !== 'advocacia', temJuridico = () => D.usuario.perfil !== 'credito';
 
 // ---------- Telas ----------
@@ -138,11 +142,11 @@ function desenhar() {
   let t = TELAS[rota] ? rota : 'inicio';
   if ((credito.includes(t) && !temCredito()) || (juridico.includes(t) && !temJuridico())) t = 'inicio';
   const a = (r, n, j) => `<a href="#${r}" class="${j ? 'j' : ''}"${r === t || (r === 'processos' && t === 'processo') ? ' aria-current="page"' : ''}>${n}</a>`;
-  $('#app').innerHTML = `<div class="app"><nav aria-label="Menu principal"><div class="marca"><i></i>Sistema único</div>${a('inicio', 'Início')}${temCredito() ? '<small>' + empresa('credito', 'Crédito') + '</small>' + a('simulacao', 'Simulação') + a('contratos', 'Contratos e parcelas') + a('consultores', 'Consultores') : ''}${temJuridico() ? '<small>' + empresa('advocacia', 'Advocacia') + '</small>' + a('processos', 'Processos e prazos', 1) : ''}</nav>
+  $('#app').innerHTML = `<div class="app"><nav aria-label="Menu principal"><div class="marca"><i></i>Sistema único</div>${a('inicio', 'Início', 1)}${temCredito() ? grupo('credito', 'Crédito') + a('simulacao', 'Simulação') + a('contratos', 'Contratos e parcelas') + a('consultores', 'Consultores') : ''}${temJuridico() ? grupo('advocacia', 'Advocacia') + a('processos', 'Processos e prazos', 1) : ''}${D.usuario.perfil === 'administrador' && D.config.nome_gestao ? grupo('gestao', '') + '<div class="m" style="padding:6px 12px">Módulo em definição</div>' : ''}</nav>
 <div class="corpo"><div class="topo"><span class="m">${demo ? 'Demonstração: nada é gravado' : 'Ligado à planilha'}</span><span>${esc(D.usuario.nome)} <button class="s2" id="sair">Sair</button></span></div><main>${TELAS[t](id)}</main></div></div>`;
 }
 function telaEntrar(erro = '') {
-  $('#app').innerHTML = `<div class="entrar"><div class="marca"><i></i>Sistema único</div><form class="c p f" id="entrar"><h1>Entrar</h1><div class="erro" role="alert">${esc(erro)}</div>${SERVICO ? campo('usuario', 'Usuário', 'required autocomplete="username" autocapitalize="none"') + campo('senha', 'Senha', 'type="password" required autocomplete="current-password"') + '<button>Entrar</button>' : '<p class="m">A planilha ainda não foi ligada a este site.</p>'}<button type="button" class="s2" id="demo">Ver demonstração</button></form></div>`;
+  $('#app').innerHTML = `<div class="entrar"><div class="marca"><i></i>Sistema único</div><form class="c p f" id="entrar"><h1>Entrar</h1><div class="erro" role="alert">${esc(erro)}</div>${SERVICO ? campo('usuario', 'Usuário', 'required autocomplete="username" autocapitalize="none"') + campo('senha', 'Senha', 'type="password" required autocomplete="current-password"') + '<button class="j">Entrar</button>' : '<p class="m">A planilha ainda não foi ligada a este site.</p>'}<button type="button" class="s2" id="demo">Ver demonstração</button></form></div>`;
 }
 function janela(titulo, campos, acao, montar) {
   const j = $('#janela');
