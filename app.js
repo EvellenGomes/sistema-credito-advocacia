@@ -55,6 +55,8 @@ const cartao = (t, extra, corpo) => `<section class="c"><div class="p linha"><h2
 const cabeca = (t, sub, acao = '') => `<header><div><h1>${t}</h1><div class="m">${sub}</div></div>${acao}</header>`;
 const opcoes = (l, atual, chave, k = '') => `<div class="linha" style="justify-content:flex-start;gap:8px">${l.map(([v, t]) => `<button class="s2 ${k}" data-op="${chave}" data-v="${esc(v)}" aria-pressed="${v === atual}">${esc(t)}</button>`).join('')}</div>`;
 const campo = (n, rotulo, extra = '') => `<label>${rotulo}<input name="${n}" ${extra}></label>`;
+// O nome das empresas vem da aba Config e só aparece depois do login.
+const empresa = (chave, padrao) => esc(D.config['nome_' + chave] || padrao);
 const temCredito = () => D.usuario.perfil !== 'advocacia', temJuridico = () => D.usuario.perfil !== 'credito';
 
 // ---------- Telas ----------
@@ -136,7 +138,7 @@ function desenhar() {
   let t = TELAS[rota] ? rota : 'inicio';
   if ((credito.includes(t) && !temCredito()) || (juridico.includes(t) && !temJuridico())) t = 'inicio';
   const a = (r, n, j) => `<a href="#${r}" class="${j ? 'j' : ''}"${r === t || (r === 'processos' && t === 'processo') ? ' aria-current="page"' : ''}>${n}</a>`;
-  $('#app').innerHTML = `<div class="app"><nav aria-label="Menu principal"><div class="marca"><i></i>Sistema único</div>${a('inicio', 'Início')}${temCredito() ? '<small>Crédito</small>' + a('simulacao', 'Simulação') + a('contratos', 'Contratos e parcelas') + a('consultores', 'Consultores') : ''}${temJuridico() ? '<small>Advocacia</small>' + a('processos', 'Processos e prazos', 1) : ''}</nav>
+  $('#app').innerHTML = `<div class="app"><nav aria-label="Menu principal"><div class="marca"><i></i>Sistema único</div>${a('inicio', 'Início')}${temCredito() ? '<small>' + empresa('credito', 'Crédito') + '</small>' + a('simulacao', 'Simulação') + a('contratos', 'Contratos e parcelas') + a('consultores', 'Consultores') : ''}${temJuridico() ? '<small>' + empresa('advocacia', 'Advocacia') + '</small>' + a('processos', 'Processos e prazos', 1) : ''}</nav>
 <div class="corpo"><div class="topo"><span class="m">${demo ? 'Demonstração: nada é gravado' : 'Ligado à planilha'}</span><span>${esc(D.usuario.nome)} <button class="s2" id="sair">Sair</button></span></div><main>${TELAS[t](id)}</main></div></div>`;
 }
 function telaEntrar(erro = '') {
