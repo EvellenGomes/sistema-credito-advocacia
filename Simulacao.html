@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulação</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#1d47c4}a:hover{color:#12308a}
+nav a:hover{background:#2c303b}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:14px 12px;text-align:left;border-bottom:1px solid #dcdfe5;font-weight:400}
+.t thead th{font-size:14px;font-weight:600;color:#565c69;border-bottom:2px solid #171a21}
+.t tbody th{font-weight:600}
+</style>
+</head>
+<body>
+<div style="display: flex; flex-wrap: wrap; min-height: 820px; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 1.45; color: #171a21; background: #ffffff">
+<nav aria-label="Menu principal" style="flex: 1 1 220px; max-width: 100%; box-sizing: border-box; padding: 28px 16px; background: #171a21; color: #ffffff; display: flex; flex-direction: column; gap: 4px">
+<div style="padding: 0 12px 20px; font-size: 20px; font-weight: 700">Sistema único</div>
+<a href="index.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #ffffff; text-decoration: none">Início</a>
+<div style="padding: 20px 12px 6px; font-size: 14px; font-weight: 600; color: #a9c0ff">Crédito</div>
+<a href="Simulacao.html" aria-current="page" style="background: #343946; display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #ffffff; text-decoration: none">Simulação</a>
+<a href="Contratos.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #ffffff; text-decoration: none">Contratos e parcelas</a>
+<a href="Consultores.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #ffffff; text-decoration: none">Consultores</a>
+<div style="padding: 20px 12px 6px; font-size: 14px; font-weight: 600; color: #ffb3c6">Advocacia</div>
+<a href="Processos.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #ffffff; text-decoration: none">Processos e prazos</a>
+<a href="Processo.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #ffffff; text-decoration: none">Ficha do processo</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 40px; display: flex; flex-direction: column; gap: 28px">
+<header style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 34px; line-height: 1.1; font-weight: 700; color: #1d47c4">Simulação</h1>
+<div style="color: #565c69">O consultor simula com o cliente e transforma em proposta.</div>
+</header>
+<div style="display: flex; flex-wrap: wrap; gap: 32px">
+<section style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="cli" style="font-weight: 600">Cliente</label><input id="cli" type="text" value="Antônio Ferreira" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid #7a808d; border-radius: 6px; font: inherit; background: #ffffff; color: #171a21"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="con" style="font-weight: 600">Consultor</label><select id="con" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid #7a808d; border-radius: 6px; font: inherit; background: #ffffff; color: #171a21"><option>Rafaela</option><option>Diego</option><option>Camila</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="val" style="font-weight: 600">Valor do crédito: {{valor}}</label><input id="val" type="range" min="1000" max="30000" step="500" value="{{v}}" data-oninput="setV" style="width: 100%; height: 44px; margin: 0; accent-color: #1d47c4"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="par" style="font-weight: 600">Parcelas: {{n}}</label><input id="par" type="range" min="2" max="24" step="1" value="{{n}}" data-oninput="setN" style="width: 100%; height: 44px; margin: 0; accent-color: #1d47c4"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="tax" style="font-weight: 600">Taxa ao mês: {{taxa}}</label><input id="tax" type="range" min="1" max="6" step="0.1" value="{{t}}" data-oninput="setT" style="width: 100%; height: 44px; margin: 0; accent-color: #1d47c4"><div style="font-size: 14px; color: #565c69">Taxa de exemplo. A real vem do cliente.</div></div>
+</section>
+<section style="flex: 1 1 360px; min-width: 0; box-sizing: border-box; padding: 32px; border-radius: 8px; background: #1d47c4; color: #ffffff; display: flex; flex-direction: column; gap: 20px">
+<div><div>{{n}} parcelas de</div><div style="font-size: 52px; line-height: 1.1; font-weight: 700">{{parcela}}</div></div>
+<div style="display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #6f8ce6"><span>Cliente recebe</span><strong>{{valor}}</strong></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #6f8ce6"><span>Juros no período</span><strong>{{juros}}</strong></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #6f8ce6"><span>Total a pagar</span><strong>{{total}}</strong></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #6f8ce6"><span>Participação do consultor</span><strong>regra a definir</strong></div>
+</div>
+<a href="Contratos.html" style="display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: auto; border-radius: 6px; background: #ffffff; color: #1d47c4; font-weight: 600; text-decoration: none">Gerar contrato</a>
+</section>
+</div>
+</main>
+</div>
+<script src="tela.js"></script>
+<script>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { v: 8000, n: 12, t: 3 }; }
+renderVals() {
+const { v, n, t } = this.state, i = t / 100;
+const p = v * i / (1 - Math.pow(1 + i, -n));
+const f = (x) => x.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const set = (k) => (e) => this.setState({ [k]: Number(e.target.value) });
+return { v, n, t, valor: f(v), parcela: f(p), total: f(p * n), juros: f(p * n - v), taxa: t.toLocaleString('pt-BR', { minimumFractionDigits: 1 }) + '%', setV: set('v'), setN: set('n'), setT: set('t') };
+}
+}
+iniciar(Component);
+</script>
+</body>
+</html>

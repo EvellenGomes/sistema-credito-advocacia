@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Processos e prazos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#1d47c4}a:hover{color:#12308a}
+nav a:hover{background:#2c303b}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:14px 12px;text-align:left;border-bottom:1px solid #dcdfe5;font-weight:400}
+.t thead th{font-size:14px;font-weight:600;color:#565c69;border-bottom:2px solid #171a21}
+.t tbody th{font-weight:600}
+</style>
+</head>
+<body>
+<div style="display: flex; flex-wrap: wrap; min-height: 820px; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 1.45; color: #171a21; background: #ffffff">
+<nav aria-label="Menu principal" style="flex: 1 1 220px; max-width: 100%; box-sizing: border-box; padding: 28px 16px; background: #171a21; color: #ffffff; display: flex; flex-direction: column; gap: 4px">
+<div style="padding: 0 12px 20px; font-size: 20px; font-weight: 700">Sistema único</div>
+<a href="index.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #ffffff; text-decoration: none">Início</a>
+<div style="padding: 20px 12px 6px; font-size: 14px; font-weight: 600; color: #a9c0ff">Crédito</div>
+<a href="Simulacao.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #ffffff; text-decoration: none">Simulação</a>
+<a href="Contratos.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #ffffff; text-decoration: none">Contratos e parcelas</a>
+<a href="Consultores.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #ffffff; text-decoration: none">Consultores</a>
+<div style="padding: 20px 12px 6px; font-size: 14px; font-weight: 600; color: #ffb3c6">Advocacia</div>
+<a href="Processos.html" aria-current="page" style="background: #343946; display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #ffffff; text-decoration: none">Processos e prazos</a>
+<a href="Processo.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #ffffff; text-decoration: none">Ficha do processo</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 40px; display: flex; flex-direction: column; gap: 28px">
+<header style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 34px; line-height: 1.1; font-weight: 700; color: #7d1a38">Processos e prazos</h1>
+<div style="color: #565c69">Todas as áreas do escritório, do prazo mais próximo ao mais distante. Dados de exemplo.</div>
+</header>
+<section style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 24px 28px; border-radius: 8px; background: #7d1a38; color: #ffffff"><div style="font-size: 48px; line-height: 1; font-weight: 700">5 dias</div><div style="flex: 1 1 280px"><strong>Resposta à acusação de Paulo Henrique Lima</strong><div>Vence segunda, 28/12. Réu preso: o prazo corre no recesso.</div></div></section>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><template data-list="areas" data-as="a"><button type="button" aria-pressed="{{a.on}}" data-onclick="a.pick" style="min-height: 44px; padding: 0 16px; border-radius: 6px; border: 1px solid #7d1a38; font: inherit; font-weight: 600; cursor: pointer; background: {{a.bg}}; color: {{a.fg}}">{{a.nome}}</button></template></div>
+<div style="overflow-x: auto"><table class="t" style="width: 100%; min-width: 680px"><thead><tr><th scope="col" style="width: 27%">Cliente</th><th scope="col" style="width: 17%">Área</th><th scope="col" style="width: 26%">Próximo passo</th><th scope="col" style="width: 15%">Data</th><th scope="col" style="width: 15%">Advogado</th></tr></thead><tbody><template data-list="rows" data-as="r"><tr><th scope="row">{{r.c}}</th><td>{{r.a}}</td><td>{{r.p}}</td><td>{{r.d}}</td><td>{{r.v}}</td></tr></template></tbody></table></div>
+<a href="Processo.html" style="align-self: flex-start; display: flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 6px; background: #7d1a38; color: #ffffff; font-weight: 600; text-decoration: none">Abrir ficha de Marta Albuquerque</a>
+</main>
+</div>
+<script src="tela.js"></script>
+<script>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { a: 'Todas' }; }
+renderVals() {
+const all = [
+{ c: 'Paulo Henrique Lima', a: 'Criminal', p: 'Resposta à acusação', d: 'seg, 28/12', v: 'Dr. Renato' },
+{ c: 'Marta Albuquerque', a: 'Cível', p: 'Contestação', d: 'sex, 22/01', v: 'Dra. Helena' },
+{ c: 'Construtora Litoral', a: 'Trabalhista', p: 'Audiência', d: 'ter, 26/01', v: 'Dr. Renato' },
+{ c: 'Família Andrade', a: 'Família', p: 'Manifestação', d: 'sex, 29/01', v: 'Dra. Helena' },
+{ c: 'Beatriz Rocha', a: 'Previdenciário', p: 'Perícia', d: 'qua, 03/02', v: 'Dra. Helena' }];
+const s = this.state.a;
+return { rows: all.filter((r) => s === 'Todas' || r.a === s), areas: ['Todas', ...all.map((r) => r.a)].map((n) => ({ nome: n, on: n === s, bg: n === s ? '#7d1a38' : '#ffffff', fg: n === s ? '#ffffff' : '#7d1a38', pick: () => this.setState({ a: n }) })) };
+}
+}
+iniciar(Component);
+</script>
+</body>
+</html>

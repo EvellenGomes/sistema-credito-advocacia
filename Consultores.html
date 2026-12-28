@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consultores</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#1d47c4}a:hover{color:#12308a}
+nav a:hover{background:#2c303b}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:14px 12px;text-align:left;border-bottom:1px solid #dcdfe5;font-weight:400}
+.t thead th{font-size:14px;font-weight:600;color:#565c69;border-bottom:2px solid #171a21}
+.t tbody th{font-weight:600}
+</style>
+</head>
+<body>
+<div style="display: flex; flex-wrap: wrap; min-height: 820px; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 1.45; color: #171a21; background: #ffffff">
+<nav aria-label="Menu principal" style="flex: 1 1 220px; max-width: 100%; box-sizing: border-box; padding: 28px 16px; background: #171a21; color: #ffffff; display: flex; flex-direction: column; gap: 4px">
+<div style="padding: 0 12px 20px; font-size: 20px; font-weight: 700">Sistema único</div>
+<a href="index.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #ffffff; text-decoration: none">Início</a>
+<div style="padding: 20px 12px 6px; font-size: 14px; font-weight: 600; color: #a9c0ff">Crédito</div>
+<a href="Simulacao.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #ffffff; text-decoration: none">Simulação</a>
+<a href="Contratos.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #ffffff; text-decoration: none">Contratos e parcelas</a>
+<a href="Consultores.html" aria-current="page" style="background: #343946; display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #ffffff; text-decoration: none">Consultores</a>
+<div style="padding: 20px 12px 6px; font-size: 14px; font-weight: 600; color: #ffb3c6">Advocacia</div>
+<a href="Processos.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #ffffff; text-decoration: none">Processos e prazos</a>
+<a href="Processo.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #ffffff; text-decoration: none">Ficha do processo</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 40px; display: flex; flex-direction: column; gap: 28px">
+<header style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 34px; line-height: 1.1; font-weight: 700; color: #1d47c4">Consultores</h1>
+<div style="color: #565c69">Quem vendeu o quê e quanto cada um tem a receber. Dados de exemplo.</div>
+</header>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px">Quando o consultor recebe?</h2>
+<div style="color: #565c69; max-width: 66ch">Regra ainda a fechar com o cliente. Troque a opção para comparar, com 3% de participação como exemplo.</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><button type="button" aria-pressed="{{a}}" data-onclick="pa" style="min-height: 48px; padding: 0 18px; border-radius: 6px; border: 1px solid #1d47c4; font: inherit; font-weight: 600; cursor: pointer; background: {{ba}}; color: {{ca}}">Tudo na venda</button><button type="button" aria-pressed="{{b}}" data-onclick="pb" style="min-height: 48px; padding: 0 18px; border-radius: 6px; border: 1px solid #1d47c4; font: inherit; font-weight: 600; cursor: pointer; background: {{bb}}; color: {{cb}}">Conforme o cliente paga</button></div>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<template data-list="cons" data-as="c"><section style="flex: 1 1 240px; min-width: 0; box-sizing: border-box; padding: 24px; border-radius: 8px; background: #1d47c4; color: #ffffff; display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font-size: 22px">{{c.nome}}</h2><div><div style="font-size: 36px; line-height: 1.1; font-weight: 700">{{c.rec}}</div><div>de participação até hoje</div></div><div style="padding-top: 12px; border-top: 1px solid #6f8ce6">{{c.vend}} em 2 contratos</div><div>{{c.atr}}</div></section></template>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 2px solid #171a21; font-size: 20px; font-weight: 700"><span>Total a pagar aos consultores</span><span>{{total}}</span></div>
+</main>
+</div>
+<script src="tela.js"></script>
+<script>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { m: 'venda' }; }
+renderVals() {
+const venda = this.state.m === 'venda';
+const f = (x) => x.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const d = [
+{ nome: 'Rafaela', k: [[8000, 4, 12], [20000, 2, 18]], atr: '1 contrato atrasado' },
+{ nome: 'Diego', k: [[5000, 7, 10], [12000, 3, 12]], atr: '1 contrato atrasado' },
+{ nome: 'Camila', k: [[3500, 5, 6], [6500, 1, 8]], atr: 'Nenhum atraso' }];
+let total = 0;
+const cons = d.map((c) => {
+const r = c.k.reduce((s, x) => s + x[0] * 0.03 * (venda ? 1 : x[1] / x[2]), 0);
+total += r;
+return { nome: c.nome, atr: c.atr, rec: f(r), vend: f(c.k.reduce((s, x) => s + x[0], 0)) };
+});
+const on = '#1d47c4', w = '#ffffff';
+return { cons, total: f(total), a: venda, b: !venda, ba: venda ? on : w, ca: venda ? w : on, bb: venda ? w : on, cb: venda ? on : w, pa: () => this.setState({ m: 'venda' }), pb: () => this.setState({ m: 'paga' }) };
+}
+}
+iniciar(Component);
+</script>
+</body>
+</html>
