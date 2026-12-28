@@ -159,6 +159,21 @@ function listaContratos() {
   return tabela([['Cliente'], ['Consultor'], ['Valor', 1], ['Parcelas pagas'], ['Vencimento'], ['Situação'], ['Pagamento']], l.map((c) => [esc(c.cliente), esc(c.consultor), rs(c.valor), `${c.pagas} de ${c.n}<div class="barra"><i style="width:${c.n ? Math.round(100 * c.pagas / c.n) : 0}%"></i></div>`, c.prox ? dia(c.prox.vencimento) : '', situacao(c), c.prox ? `<button class="s2" data-pagar="Parcela" data-id="${esc(c.prox.id)}">Registrar</button>` : '']));
 }
 
+// ---------- Barra flutuante do celular ----------
+const icone = (d) => `<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+function barra(t) {
+  const casa = '<path d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z"/>', grafico = '<path d="M4 20h16M7 16v-4M12 16V8M17 16v-6M5 7l5-4 4 3 5-4"/>', balanca = '<path d="M12 4v16M8 20h8M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z"/>', moeda = '<circle cx="12" cy="12" r="8.500"/><path d="M14.800 9.200c-.5-1-1.500-1.400-2.800-1.400-1.600 0-2.800.7-2.800 2s1 1.800 2.800 2.200 3 .9 3 2.200-1.300 2-3 2c-1.400 0-2.500-.5-3-1.500M12 6v12"/>';
+  const grupos = [['credito', temCredito(), 'Crédito', grafico, [['simulacao', 'Simulação'], ['contratos', 'Contratos e parcelas'], ['consultores', 'Consultores']]], ['advocacia', temJuridico(), 'Advocacia', balanca, [['processos', 'Processos e prazos']]], ['gestao', temCapital(), 'Ativos judiciais', moeda, [['operacoes', 'Operações'], ['investidores', 'Investidores']]]].filter((g) => g[1]);
+  const atual = t === 'processo' ? 'processos' : t, marca = (sim) => (sim ? ' aria-current="page"' : '');
+  const folhas = grupos.filter((g) => g[4].length > 1).map(([k, , tipo, , l]) => `<div class="folha" id="f-${k}" hidden><b>${esc(D.config['nome_' + k] || tipo)}</b>${l.map(([r, n]) => `<a href="#${r}"${marca(r === atual)}>${n}</a>`).join('')}</div>`).join('');
+  const botoes = grupos.map(([k, , tipo, d, l]) => { const nome = esc(D.config['nome_' + k] || tipo), on = marca(l.some(([r]) => r === atual)); return l.length > 1 ? `<button type="button" data-aba="${k}" aria-expanded="false" aria-label="${nome}"${on}>${icone(d)}</button>` : `<a href="#${l[0][0]}" aria-label="${nome}"${on}>${icone(d)}</a>`; }).join('');
+  return `<div class="flut" role="navigation" aria-label="Menu">${folhas}<div class="folha" id="f-perfil" hidden><b>${esc(D.usuario.nome)}</b><button type="button" class="s2" data-sair>Sair</button></div><div class="barra-f"><a href="#inicio" aria-label="Início"${marca(t === 'inicio')}>${icone(casa)}</a>${botoes}<button type="button" data-aba="perfil" aria-expanded="false" aria-label="Seu perfil"><span class="foto">${esc(String(D.usuario.nome).trim().charAt(0).toUpperCase())}</span></button></div></div>`;
+}
+function abrirFolha(k) {
+  document.querySelectorAll('.folha').forEach((f) => { f.hidden = f.id !== 'f-' + k || !f.hidden; });
+  document.querySelectorAll('[data-aba]').forEach((b) => b.setAttribute('aria-expanded', String(!$('#f-' + b.dataset.aba).hidden)));
+}
+
 // ---------- Navegação ----------
 function desenhar() {
   if (!D) return;
@@ -168,7 +183,7 @@ function desenhar() {
   if ((credito.includes(t) && !temCredito()) || (juridico.includes(t) && !temJuridico()) || (capital.includes(t) && !temCapital())) t = 'inicio';
   const a = (r, n, j) => `<a href="#${r}" class="${j ? 'j' : ''}"${r === t || (r === 'processos' && t === 'processo') ? ' aria-current="page"' : ''}>${n}</a>`;
   $('#app').innerHTML = `<div class="app"><nav aria-label="Menu principal"><div class="marca">Sistema único</div>${a('inicio', 'Início', 1)}${temCredito() ? grupo('credito', 'Crédito') + a('simulacao', 'Simulação') + a('contratos', 'Contratos e parcelas') + a('consultores', 'Consultores') : ''}${temJuridico() ? grupo('advocacia', 'Advocacia') + a('processos', 'Processos e prazos', 1) : ''}${temCapital() ? grupo('gestao', 'Ativos judiciais') + a('operacoes', 'Operações', 1) + a('investidores', 'Investidores', 1) : ''}</nav>
-<div class="corpo"><div class="topo"><span class="m">${demo ? 'Demonstração: nada é gravado' : 'Ligado à planilha'}</span><span>${esc(D.usuario.nome)} <button class="s2" id="sair">Sair</button></span></div><main>${TELAS[t](id)}</main></div></div>`;
+<div class="corpo"><div class="topo"><span class="m">${demo ? 'Demonstração: nada é gravado' : 'Ligado à planilha'}</span><span class="quem">${esc(D.usuario.nome)} <button class="s2" data-sair>Sair</button></span></div><main>${TELAS[t](id)}</main></div>${barra(t)}</div>`;
 }
 function telaEntrar(erro = '') {
   $('#app').innerHTML = `<div class="entrar"><div class="marca"><i></i>Sistema único</div><form class="c p f" id="entrar"><h1>Entrar</h1><div class="erro" role="alert">${esc(erro)}</div>${SERVICO ? campo('usuario', 'Usuário', 'required autocomplete="username" autocapitalize="none"') + campo('senha', 'Senha', 'type="password" required autocomplete="current-password"') + '<button class="j">Entrar</button>' : '<p class="m">A planilha ainda não foi ligada a este site.</p>'}<button type="button" class="s2" id="demo">Ver demonstração</button></form></div>`;
@@ -204,9 +219,11 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
+  if (!b?.dataset.aba && document.querySelector('.folha:not([hidden])') && !e.target.closest('.folha button')) abrirFolha('');
   if (!b) return;
+  if (b.dataset.aba) abrirFolha(b.dataset.aba);
   if (b.id === 'demo') { demo = true; D = { ...dadosExemplo(), usuario: { nome: 'Visitante', perfil: 'administrador' } }; ui.sim.primeiro = ''; desenhar(); }
-  if (b.id === 'sair') { if (!demo) chamar('sair').catch(() => {}); guardar(null); D = null; demo = false; ui.sim = { cliente: '', consultor_id: '', valor: 8000, parcelas: 12, taxa: 3, primeiro: '' }; telaEntrar(); }
+  if ('sair' in b.dataset) { if (!demo) chamar('sair').catch(() => {}); guardar(null); D = null; demo = false; ui.sim = { cliente: '', consultor_id: '', valor: 8000, parcelas: 12, taxa: 3, primeiro: '' }; telaEntrar(); }
   if (b.id === 'fechar') $('#janela').close();
   if (b.dataset.op) { ui[b.dataset.op] = b.dataset.v; desenhar(); }
   if (b.dataset.pagar) {
@@ -225,6 +242,7 @@ document.addEventListener('click', (e) => {
   }
   if (b.dataset.novo === 'andamento') janela('Novo andamento', campo('data', 'Data', `type="date" required value="${hoje()}"`) + campo('titulo', 'O que aconteceu', 'required maxlength="80"') + campo('detalhe', 'Detalhe (opcional)', 'maxlength="300"') + campo('proximo_passo', 'Novo próximo passo (se mudou)', 'maxlength="80"') + campo('prazo', 'Novo prazo (se mudou)', 'type="date"'), 'novoAndamento', (f) => ({ ...f, processo_id: location.hash.split('/')[1] }));
 });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('.folha:not([hidden])')) abrirFolha(''); });
 addEventListener('hashchange', () => { desenhar(); scrollTo(0, 0); });
 (async () => {
   if (!SERVICO || !sessao) return telaEntrar();
