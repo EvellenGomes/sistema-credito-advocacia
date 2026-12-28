@@ -56,11 +56,7 @@ const cabeca = (t, sub, acao = '') => `<header><div><h1>${t}</h1><div class="m">
 const opcoes = (l, atual, chave, k = '') => `<div class="linha" style="justify-content:flex-start;gap:8px">${l.map(([v, t]) => `<button class="s2 ${k}" data-op="${chave}" data-v="${esc(v)}" aria-pressed="${v === atual}">${esc(t)}</button>`).join('')}</div>`;
 const campo = (n, rotulo, extra = '') => `<label>${rotulo}<input name="${n}" ${extra}></label>`;
 // O nome das empresas vem da aba Config e só aparece depois do login.
-const grupo = (chave, tipo) => {
-  const logo = String(D.config['logo_' + chave] || ''), nome = D.config['nome_' + chave];
-  const img = /^data:image\/(png|jpeg|webp);base64,[\w+/=]+$/.test(logo) ? `<img src="${logo}" alt="">` : '';
-  return `<div class="emp">${img}<div><b>${esc(nome || tipo)}</b>${nome ? `<span>${tipo}</span>` : ''}</div></div>`;
-};
+const grupo = (chave, tipo) => `<div class="emp">${esc(D.config['nome_' + chave] || tipo)}</div>`;
 const temCredito = () => D.usuario.perfil !== 'advocacia', temJuridico = () => D.usuario.perfil !== 'credito';
 
 // ---------- Telas ----------
