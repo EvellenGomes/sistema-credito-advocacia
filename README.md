@@ -12,4 +12,4 @@ Esboço navegável das telas, com dados de exemplo. Abra `index.html` no navegad
 
 Ainda não há banco de dados, login nem servidor.
 
-A definir com o cliente: quando o consultor recebe a participação. A taxa de 3% ao mês e a participação de 3% são só exemplos.
+Nomes, valores e taxas são fictícios.
