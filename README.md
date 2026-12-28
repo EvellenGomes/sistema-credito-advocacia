@@ -1,15 +1,10 @@
 # Sistema de crédito e advocacia
 
-Esboço navegável das telas, com dados de exemplo. Abra `index.html` no navegador.
+Site: https://evellengomes.github.io/sistema-credito-advocacia/
 
-- `index.html`: início, com os dois módulos e a base comum
-- `Simulacao.html`: simulação de crédito
-- `Contratos.html`: contratos e parcelas
-- `Consultores.html`: participação dos consultores
-- `Processos.html`: processos e prazos
-- `Processo.html`: ficha do processo
-- `tela.js`: liga os dados e os botões às telas
+- `index.html` e `estilo.css`: página e visual
+- `app.js`: telas, contas e formulários
+- `config.js`: endereço do serviço ligado à planilha
+- `exemplo.js`: dados fictícios da demonstração
 
-Ainda não há banco de dados, login nem servidor.
-
-Nomes, valores e taxas são fictícios.
+Os dados ficam numa planilha do Google e só aparecem depois do login. Não coloque senhas nem dados reais neste repositório.
