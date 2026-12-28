@@ -4,13 +4,15 @@ body{margin:0;background:var(--f);color:var(--t);font:15px/1.45 'IBM Plex Sans',
 h1,h2{margin:0;font-weight:600}h1{font-size:26px;line-height:1.2}h2{font-size:16px}
 a{color:var(--n)}.m{color:var(--m)}.r{text-align:right!important}
 .app{display:flex;flex-wrap:wrap;min-height:100vh}
-nav{flex:1 1 236px;padding:20px 14px;background:#fff;border-right:1px solid var(--l)}
+nav{flex:1 1 268px;padding:20px 14px;background:#fff;border-right:1px solid var(--l)}
 nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:6px;color:#3a3e48;text-decoration:none}
 nav a:hover{background:#f1f1ee}
 nav a[aria-current]{background:#f6e8ea;color:var(--n);font-weight:600}
 nav a.j[aria-current]{background:#e8edf4;color:var(--v)}
 nav small{display:block;padding:20px 12px 6px;font-size:13px;font-weight:600;color:var(--m)}
-.logo{display:block;width:112px;border-radius:6px;margin:16px 0 4px 12px}
+.emp{display:flex;align-items:center;gap:10px;margin-top:14px;padding:18px 12px 8px;border-top:1px solid var(--l)}
+.emp img{flex:none;width:36px;height:36px;border-radius:8px}.emp b{display:block;font-size:15px;line-height:1.25;font-weight:600}.emp span{font-size:13px;color:var(--m)}
+nav p{margin:0;padding:6px 12px 6px 58px;font-size:14px}nav .emp~a{min-height:40px;padding-left:58px}
 .marca{display:flex;align-items:center;gap:10px;padding:4px 10px 20px;font-size:17px;font-weight:600}
 .marca i{width:28px;height:28px;border-radius:6px;background:linear-gradient(90deg,var(--n) 50%,var(--v) 50%)}
 .corpo{flex:999 1 560px;min-width:0}

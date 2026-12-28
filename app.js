@@ -56,10 +56,10 @@ const cabeca = (t, sub, acao = '') => `<header><div><h1>${t}</h1><div class="m">
 const opcoes = (l, atual, chave, k = '') => `<div class="linha" style="justify-content:flex-start;gap:8px">${l.map(([v, t]) => `<button class="s2 ${k}" data-op="${chave}" data-v="${esc(v)}" aria-pressed="${v === atual}">${esc(t)}</button>`).join('')}</div>`;
 const campo = (n, rotulo, extra = '') => `<label>${rotulo}<input name="${n}" ${extra}></label>`;
 // O nome das empresas vem da aba Config e só aparece depois do login.
-const empresa = (chave, padrao) => esc(D.config['nome_' + chave] || padrao);
-const grupo = (chave, padrao) => {
-  const logo = String(D.config['logo_' + chave] || '');
-  return /^data:image\/(png|jpeg|webp);base64,[\w+/=]+$/.test(logo) ? `<img class="logo" src="${logo}" alt="${empresa(chave, padrao)}">` : `<small>${empresa(chave, padrao)}</small>`;
+const grupo = (chave, tipo) => {
+  const logo = String(D.config['logo_' + chave] || ''), nome = D.config['nome_' + chave];
+  const img = /^data:image\/(png|jpeg|webp);base64,[\w+/=]+$/.test(logo) ? `<img src="${logo}" alt="">` : '';
+  return `<div class="emp">${img}<div><b>${esc(nome || tipo)}</b>${nome ? `<span>${tipo}</span>` : ''}</div></div>`;
 };
 const temCredito = () => D.usuario.perfil !== 'advocacia', temJuridico = () => D.usuario.perfil !== 'credito';
 
@@ -142,7 +142,7 @@ function desenhar() {
   let t = TELAS[rota] ? rota : 'inicio';
   if ((credito.includes(t) && !temCredito()) || (juridico.includes(t) && !temJuridico())) t = 'inicio';
   const a = (r, n, j) => `<a href="#${r}" class="${j ? 'j' : ''}"${r === t || (r === 'processos' && t === 'processo') ? ' aria-current="page"' : ''}>${n}</a>`;
-  $('#app').innerHTML = `<div class="app"><nav aria-label="Menu principal"><div class="marca"><i></i>Sistema único</div>${a('inicio', 'Início', 1)}${temCredito() ? grupo('credito', 'Crédito') + a('simulacao', 'Simulação') + a('contratos', 'Contratos e parcelas') + a('consultores', 'Consultores') : ''}${temJuridico() ? grupo('advocacia', 'Advocacia') + a('processos', 'Processos e prazos', 1) : ''}${D.usuario.perfil === 'administrador' && D.config.nome_gestao ? grupo('gestao', '') + '<div class="m" style="padding:6px 12px">Módulo em definição</div>' : ''}</nav>
+  $('#app').innerHTML = `<div class="app"><nav aria-label="Menu principal"><div class="marca">Sistema único</div>${a('inicio', 'Início', 1)}${temCredito() ? grupo('credito', 'Crédito') + a('simulacao', 'Simulação') + a('contratos', 'Contratos e parcelas') + a('consultores', 'Consultores') : ''}${temJuridico() ? grupo('advocacia', 'Advocacia') + a('processos', 'Processos e prazos', 1) : ''}${D.usuario.perfil === 'administrador' && D.config.nome_gestao ? grupo('gestao', 'Ativos judiciais') + '<p class="m">Em definição</p>' : ''}</nav>
 <div class="corpo"><div class="topo"><span class="m">${demo ? 'Demonstração: nada é gravado' : 'Ligado à planilha'}</span><span>${esc(D.usuario.nome)} <button class="s2" id="sair">Sair</button></span></div><main>${TELAS[t](id)}</main></div></div>`;
 }
 function telaEntrar(erro = '') {
