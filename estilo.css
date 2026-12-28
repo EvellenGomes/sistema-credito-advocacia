@@ -10,7 +10,7 @@ nav a:hover{background:#f1f1ee}
 nav a[aria-current]{background:#f6e8ea;color:var(--n);font-weight:600}
 nav a.j[aria-current]{background:#e8edf4;color:var(--v)}
 nav small{display:block;padding:20px 12px 6px;font-size:13px;font-weight:600;color:var(--m)}
-.logo{display:block;width:100%;border-radius:6px;margin:18px 0 6px}
+.logo{display:block;width:112px;border-radius:6px;margin:16px 0 4px 12px}
 .marca{display:flex;align-items:center;gap:10px;padding:4px 10px 20px;font-size:17px;font-weight:600}
 .marca i{width:28px;height:28px;border-radius:6px;background:linear-gradient(90deg,var(--n) 50%,var(--v) 50%)}
 .corpo{flex:999 1 560px;min-width:0}
@@ -43,4 +43,4 @@ ol{list-style:none;margin:14px 0 0;padding:0}ol li{display:flex;gap:16px;padding
 dialog{width:min(480px,calc(100vw - 32px));padding:24px;border:0;border-radius:10px;color:var(--t)}dialog::backdrop{background:rgba(22,24,29,.5)}
 #aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:12px 18px;border-radius:6px;background:var(--t);color:#fff}#aviso:empty{display:none}
 .vazio{padding:20px;color:var(--m)}
-@media(max-width:600px){.logo{width:190px}main{padding:20px 16px}.topo{padding:6px 16px}th,td{padding:11px 14px}}
+@media(max-width:600px){main{padding:20px 16px}.topo{padding:6px 16px}th,td{padding:11px 14px}}
