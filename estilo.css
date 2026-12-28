@@ -12,6 +12,7 @@ nav a.j[aria-current]{background:#e8edf4;color:var(--v)}
 nav small{display:block;padding:20px 12px 6px;font-size:13px;font-weight:600;color:var(--m)}
 .emp{margin-top:14px;padding:18px 12px 6px;border-top:1px solid var(--l);font-size:16px;font-weight:600}
 nav p{margin:0;padding:6px 12px;font-size:14px}nav .emp~a{min-height:40px}
+.ac{display:flex;gap:8px;margin-top:8px}.ac button{min-height:40px;padding:0 12px;font-size:14px;white-space:nowrap}
 .marca{display:flex;align-items:center;gap:10px;padding:4px 10px 20px;font-size:17px;font-weight:600}
 .marca i{width:28px;height:28px;border-radius:6px;background:linear-gradient(90deg,var(--n) 50%,var(--v) 50%)}
 .corpo{flex:999 1 560px;min-width:0}

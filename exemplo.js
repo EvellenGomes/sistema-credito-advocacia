@@ -11,7 +11,7 @@ function valoresParcelas(valor, taxa, n) {
 }
 function dadosExemplo() {
   const id = (p, i) => p + '-' + String(i + 1).padStart(4, '0');
-  const clientes = ['Sérgio Lopes', 'Mercadinho Boa Vista', 'Antônio Ferreira', 'Patrícia Nunes', 'Lúcia Moreira', 'Joana Pires', 'Paulo Henrique Lima', 'Marta Albuquerque', 'Construtora Litoral', 'Família Andrade', 'Beatriz Rocha'].map((nome, i) => ({ id: id('CLI', i), nome, telefone: '', email: '' }));
+  const clientes = ['Sérgio Lopes', 'Mercadinho Boa Vista', 'Antônio Ferreira', 'Patrícia Nunes', 'Lúcia Moreira', 'Joana Pires', 'Paulo Henrique Lima', 'Marta Albuquerque', 'Construtora Litoral', 'Família Andrade', 'Beatriz Rocha', 'Rosana Melo', 'Edson Barros', 'Vera Cunha', 'Cícero Dantas'].map((nome, i) => ({ id: id('CLI', i), nome, telefone: '', email: '' }));
   const consultores = ['Rafaela', 'Diego', 'Camila'].map((nome, i) => ({ id: id('CON', i), nome, ativo: 'sim' }));
   const cli = (n) => clientes.find((c) => c.nome === n).id, con = (n) => consultores.find((c) => c.nome === n).id;
   const parcelas = [];
@@ -34,9 +34,16 @@ function dadosExemplo() {
     ['Família Andrade', 'Família', 'Manifestação', '2027-01-29', 'Dra. Helena', ''],
     ['Beatriz Rocha', 'Previdenciário', 'Perícia', '2027-02-03', 'Dra. Helena', '']
   ].map(([c, area, passo, prazo, adv, obs], i) => ({ id: id('PRO', i), cliente_id: cli(c), numero: '', area, proximo_passo: passo, prazo, advogado: adv, observacao: obs, situacao: 'ativo' }));
+  const ativos = [
+    ['Rosana Melo', 'RPV previdenciária', 'INSS', 28000, '2026-12-14 09:20', 'comprado', 23800, '', '2027-02-20'],
+    ['Edson Barros', 'Acordo trabalhista', 'Transportes Aurora', 42000, '2026-12-16 14:05', 'comprado', 33600, 'INV-0001', '2027-05-10'],
+    ['Vera Cunha', 'Acordo cível', 'Seguradora Horizonte', 15000, '2026-12-22 16:00', 'em análise', '', '', ''],
+    ['Cícero Dantas', 'RPV previdenciária', 'INSS', 19500, '2026-10-05 10:30', 'recebido', 16900, '', '2026-12-15', 19500, '2026-12-10']
+  ].map(([c, tipo, devedor, valor_ativo, entrada_em, situacao, valor_compra, investidor_id, previsao, valor_recebido = '', recebido_em = ''], i) => ({ id: id('ATV', i), cliente_id: cli(c), tipo, numero: '', devedor, valor_ativo, entrada_em, situacao, valor_compra, modalidade: !valor_compra ? '' : investidor_id ? 'intermediação' : 'compra direta', investidor_id, previsao, valor_recebido, recebido_em, observacao: '' }));
   const m = 'PRO-0002';
   return {
-    clientes, consultores, contratos, parcelas, processos,
+    clientes, consultores, contratos, parcelas, processos, ativos,
+    investidores: [{ id: 'INV-0001', nome: 'Henrique Prado', telefone: '', email: '', ativo: 'sim' }],
     andamentos: [['2026-12-10', 'Processo cadastrado', 'Procuração assinada'], ['2026-12-14', 'Citação', 'Cliente foi citada'], ['2026-12-18', 'Documentos recebidos', 'Contrato e comprovantes enviados pela cliente']].map(([data, titulo, detalhe], i) => ({ id: id('AND', i), processo_id: m, data, titulo, detalhe })),
     honorarios: [0, 1, 2, 3].map((i) => ({ id: id('HON', i), processo_id: m, numero: i + 1, vencimento: somaMeses('2026-12-10', i), valor: 1500, pago_em: i ? '' : '2026-12-10' })),
     documentos: [['Procuração', '2026-12-10'], ['Contrato', '2026-12-18'], ['Comprovantes', '2026-12-18']].map(([nome, data], i) => ({ id: id('DOC', i), processo_id: m, nome, data, link: '' })),

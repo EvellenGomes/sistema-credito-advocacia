@@ -6,7 +6,7 @@ const dias = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const plural = (n, um, muitos) => n + ' ' + (n === 1 ? um : muitos);
 const limpo = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 let D = null, demo = false, sessao = null;
-const ui = { filtro: 'Todos', busca: '', area: 'Todas', regra: 'venda', sim: { cliente: '', consultor_id: '', valor: 8000, parcelas: 12, taxa: 3, primeiro: '' } };
+const ui = { filtro: 'Todos', busca: '', area: 'Todas', op: 'Em aberto', regra: 'venda', sim: { cliente: '', consultor_id: '', valor: 8000, parcelas: 12, taxa: 3, primeiro: '' } };
 try { sessao = sessionStorage.getItem('sessao'); } catch (e) { /* sem armazenamento: pede login de novo */ }
 const guardar = (s) => { sessao = s; try { s ? sessionStorage.setItem('sessao', s) : sessionStorage.removeItem('sessao'); } catch (e) { /* idem */ } };
 function hoje() {
@@ -45,6 +45,17 @@ const situacao = (c) => !c.prox ? '<span class="s ok">Quitado</span>' : c.atraso
 const quando = (f) => f < 0 ? 'vencido há ' + plural(-f, 'dia', 'dias') : f === 0 ? 'hoje' : 'em ' + plural(f, 'dia', 'dias');
 const prazo = (p) => p.falta <= 7 ? `<span class="s pz">${dia(p.prazo)}</span>` : dia(p.prazo);
 
+// Operações com ativos judiciais: a análise tem prazo de 24 horas a partir da entrada.
+function ativos() {
+  const agora = demo ? Date.parse('2026-12-23T10:00') : Date.now();
+  return (D.ativos || []).map((o) => ({ ...o, cliente: nomeCli(o.cliente_id), investidor: o.investidor_id ? achar('investidores', o.investidor_id).nome || '' : '', resta: Math.ceil((Date.parse(String(o.entrada_em).replace(' ', 'T')) + 864e5 - agora) / 36e5) }));
+}
+function sitAtivo(o) {
+  if (o.situacao === 'em análise') return o.resta > 0 ? `<span class="s pz">Análise: resta${o.resta === 1 ? '' : 'm'} ${o.resta} h</span>` : '<span class="s at">Análise passou de 24 h</span>';
+  if (o.situacao === 'comprado') return o.previsao < hoje() ? '<span class="s at">Recebimento atrasado</span>' : '<span class="s ok">A receber</span>';
+  return o.situacao === 'recebido' ? '<span class="s ok">Recebido</span>' : '<span class="s">Recusado</span>';
+}
+
 // ---------- Peças ----------
 const kpi = (l) => `<div class="c kpi">${l.map(([a, b, c, k]) => `<div><span>${a}</span><b class="${k || ''}">${b}</b><span>${c}</span></div>`).join('')}</div>`;
 function tabela(cab, linhas, pe) {
@@ -57,13 +68,15 @@ const opcoes = (l, atual, chave, k = '') => `<div class="linha" style="justify-c
 const campo = (n, rotulo, extra = '') => `<label>${rotulo}<input name="${n}" ${extra}></label>`;
 // O nome das empresas vem da aba Config e só aparece depois do login.
 const grupo = (chave, tipo) => `<div class="emp">${esc(D.config['nome_' + chave] || tipo)}</div>`;
-const temCredito = () => D.usuario.perfil !== 'advocacia', temJuridico = () => D.usuario.perfil !== 'credito';
+const pode = (p) => D.usuario.perfil === 'administrador' || D.usuario.perfil === p;
+const temCredito = () => pode('credito'), temJuridico = () => pode('advocacia'), temCapital = () => pode('capital');
 
 // ---------- Telas ----------
 const TELAS = {
   inicio() {
     const c = contratos().filter((x) => x.prox), a = c.filter((x) => x.atraso), p = processos(), k = [];
     if (temCredito()) k.push(['Crédito emprestado', rs(soma(c, (x) => x.valor)), plural(c.length, 'contrato ativo', 'contratos ativos')], ['Contratos atrasados', a.length + ' de ' + c.length, rs(soma(a, (x) => x.valor)) + ' emprestados', a.length ? 'at-t' : '']);
+    if (temCapital() && D.ativos) { const o = ativos(), e = o.filter((x) => x.situacao === 'em análise'), r = o.filter((x) => x.situacao === 'comprado'); k.push(['Ativos em análise', e.length, 'prazo de 24 horas', e.some((x) => x.resta <= 0) ? 'at-t' : ''], ['Ativos a receber', rs(soma(r, (x) => x.valor_ativo)), plural(r.length, 'operação', 'operações')]); }
     if (temJuridico()) k.push(['Processos ativos', p.length, 'no escritório'], ['Próximo prazo', p[0] ? dia(p[0].prazo) : 'Nenhum', p[0] ? quando(p[0].falta) + ', ' + esc(p[0].area.toLowerCase()) : '', 'v']);
     return cabeca('Início', demo ? 'Quarta, 23 de dezembro de 2026. Dados de exemplo.' : new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), temCredito() ? '<a class="b" href="#simulacao">Nova simulação</a>' : '') + kpi(k) + '<div class="cols">' +
       (temCredito() ? cartao('Contratos que pedem atenção', '<a href="#contratos">Ver contratos</a>', tabela([['Cliente'], ['Vencimento'], ['Situação']], c.slice(0, 5).map((x) => [esc(x.cliente), dia(x.prox.vencimento), situacao(x)]))) : '') +
@@ -106,6 +119,22 @@ ${campo('primeiro', 'Primeiro vencimento', `type="date" required value="${esc(s.
       (u ? `<section class="alerta"><div><b>${esc(u.proximo_passo)} de ${esc(u.cliente)}</b><div>Prazo em ${dia(u.prazo)}. ${esc(u.observacao)}</div></div><b class="v" style="font-size:20px">${quando(u.falta)}</b></section>` : '') +
       `<section class="c"><div class="p">${opcoes(['Todas', ...areas].map((x) => [x, x]), ui.area, 'area', 'j')}</div>${tabela([['Cliente'], ['Área'], ['Próximo passo'], ['Prazo'], ['Advogado']], t.filter((p) => ui.area === 'Todas' || p.area === ui.area).map((p) => [`<a class="v" href="#processo/${esc(p.id)}">${esc(p.cliente)}</a>`, esc(p.area), esc(p.proximo_passo), prazo(p), esc(p.advogado)]))}</section>`;
   },
+  operacoes() {
+    if (!D.ativos) return cabeca('Operações', 'Falta atualizar o código da planilha para usar este módulo.');
+    const t = ativos(), e = t.filter((x) => x.situacao === 'em análise'), r = t.filter((x) => x.situacao === 'comprado'), pago = soma(r, (x) => x.valor_compra), tot = soma(r, (x) => x.valor_ativo);
+    const grupos = { 'Em aberto': (x) => x.situacao === 'em análise' || x.situacao === 'comprado', 'Em análise': (x) => x.situacao === 'em análise', 'A receber': (x) => x.situacao === 'comprado', Recebidas: (x) => x.situacao === 'recebido', Recusadas: (x) => x.situacao === 'recusado' };
+    const l = t.filter(grupos[ui.op]).sort((a, b) => (a.situacao !== b.situacao ? (a.situacao === 'em análise' ? -1 : 1) : (a.previsao || a.entrada_em) < (b.previsao || b.entrada_em) ? -1 : 1));
+    const acao = (x) => x.situacao === 'em análise' ? `<div class="ac"><button class="s2" data-ativo="aprovar" data-id="${esc(x.id)}">Comprar</button><button class="s2" data-ativo="recusar" data-id="${esc(x.id)}">Recusar</button></div>` : x.situacao === 'comprado' ? `<div class="ac"><button class="s2" data-ativo="receber" data-id="${esc(x.id)}">Registrar recebimento</button></div>` : '';
+    return cabeca('Operações', 'Acordos trabalhistas e cíveis e RPVs previdenciárias.', '<button class="j" data-novo="operacao">Nova operação</button>') +
+      kpi([['Em análise', e.length, e.some((x) => x.resta <= 0) ? plural(e.filter((x) => x.resta <= 0).length, 'passou', 'passaram') + ' de 24 h' : 'prazo de 24 horas', e.some((x) => x.resta <= 0) ? 'at-t' : ''], ['Valor pago', rs(pago), 'em ' + plural(r.length, 'ativo a receber', 'ativos a receber')], ['Valor a receber', rs(tot), 'valor dos ativos'], ['Diferença esperada', rs(tot - pago), 'antes de custos e investidor', 'v']]) +
+      `<section class="c"><div class="p">${opcoes(Object.keys(grupos).map((x) => [x, x]), ui.op, 'op', 'j')}</div>${tabela([['Cedente'], ['Ativo'], ['Valor do ativo', 1], ['Valor pago', 1], ['Previsão'], ['Situação']], l.map((x) => [esc(x.cliente), `${esc(x.tipo)}<div class="m">${esc(x.devedor)}</div>`, rs(x.valor_ativo), x.valor_compra ? rs(x.valor_compra) + `<div class="m">${x.investidor ? 'por ' + esc(x.investidor) : 'compra direta'}</div>` : '', dia(x.recebido_em || x.previsao), sitAtivo(x) + (x.observacao ? `<div class="m">${esc(x.observacao)}</div>` : '') + acao(x)]))}</section>`;
+  },
+  investidores() {
+    if (!D.ativos) return cabeca('Investidores', 'Falta atualizar o código da planilha para usar este módulo.');
+    const t = ativos();
+    return cabeca('Investidores', 'Quem entrou com o dinheiro nas operações intermediadas.', '<button class="j" data-novo="investidor">Novo investidor</button>') +
+      `<section class="c">${tabela([['Investidor'], ['Contato'], ['Aplicado hoje', 1], ['Ativos a receber', 1], ['Já recebidos', 1]], D.investidores.map((i) => { const m = t.filter((x) => x.investidor_id === i.id), r = m.filter((x) => x.situacao === 'comprado'); return [esc(i.nome), esc(i.telefone || i.email), rs(soma(r, (x) => x.valor_compra)), r.length, m.filter((x) => x.situacao === 'recebido').length]; }))}</section>`;
+  },
   processo(id) {
     const p = processos().find((x) => x.id === id);
     if (!p) return cabeca('Processo não encontrado', '<a href="#processos">Voltar aos processos</a>');
@@ -134,11 +163,11 @@ function listaContratos() {
 function desenhar() {
   if (!D) return;
   const [rota, id] = location.hash.slice(1).split('/');
-  const credito = ['simulacao', 'contratos', 'consultores'], juridico = ['processos', 'processo'];
+  const credito = ['simulacao', 'contratos', 'consultores'], juridico = ['processos', 'processo'], capital = ['operacoes', 'investidores'];
   let t = TELAS[rota] ? rota : 'inicio';
-  if ((credito.includes(t) && !temCredito()) || (juridico.includes(t) && !temJuridico())) t = 'inicio';
+  if ((credito.includes(t) && !temCredito()) || (juridico.includes(t) && !temJuridico()) || (capital.includes(t) && !temCapital())) t = 'inicio';
   const a = (r, n, j) => `<a href="#${r}" class="${j ? 'j' : ''}"${r === t || (r === 'processos' && t === 'processo') ? ' aria-current="page"' : ''}>${n}</a>`;
-  $('#app').innerHTML = `<div class="app"><nav aria-label="Menu principal"><div class="marca">Sistema único</div>${a('inicio', 'Início', 1)}${temCredito() ? grupo('credito', 'Crédito') + a('simulacao', 'Simulação') + a('contratos', 'Contratos e parcelas') + a('consultores', 'Consultores') : ''}${temJuridico() ? grupo('advocacia', 'Advocacia') + a('processos', 'Processos e prazos', 1) : ''}${D.usuario.perfil === 'administrador' && D.config.nome_gestao ? grupo('gestao', 'Ativos judiciais') + '<p class="m">Em definição</p>' : ''}</nav>
+  $('#app').innerHTML = `<div class="app"><nav aria-label="Menu principal"><div class="marca">Sistema único</div>${a('inicio', 'Início', 1)}${temCredito() ? grupo('credito', 'Crédito') + a('simulacao', 'Simulação') + a('contratos', 'Contratos e parcelas') + a('consultores', 'Consultores') : ''}${temJuridico() ? grupo('advocacia', 'Advocacia') + a('processos', 'Processos e prazos', 1) : ''}${temCapital() ? grupo('gestao', 'Ativos judiciais') + a('operacoes', 'Operações', 1) + a('investidores', 'Investidores', 1) : ''}</nav>
 <div class="corpo"><div class="topo"><span class="m">${demo ? 'Demonstração: nada é gravado' : 'Ligado à planilha'}</span><span>${esc(D.usuario.nome)} <button class="s2" id="sair">Sair</button></span></div><main>${TELAS[t](id)}</main></div></div>`;
 }
 function telaEntrar(erro = '') {
@@ -186,6 +215,14 @@ document.addEventListener('click', (e) => {
     janela('Registrar pagamento', `<div>${x.numero}ª parcela de ${esc(quem)}: <b>${rs(x.valor)}</b>, vencimento em ${dia(x.vencimento)}.</div>` + campo('pago_em', 'Data do pagamento', `type="date" required max="${hoje()}" value="${hoje()}"`), 'pagar' + t, (f) => ({ ...f, id: x.id }));
   }
   if (b.dataset.novo === 'processo') janela('Novo processo', campo('cliente', 'Cliente', 'required maxlength="120"') + campo('numero', 'Número do processo (opcional)', 'maxlength="40"') + `<label>Área<select name="area">${['Cível', 'Criminal', 'Trabalhista', 'Família', 'Previdenciário', 'Tributário', 'Outra'].map((x) => `<option>${x}</option>`).join('')}</select></label>` + campo('proximo_passo', 'Próximo passo', 'required maxlength="80"') + campo('prazo', 'Prazo', 'type="date" required') + campo('advogado', 'Advogado', 'required maxlength="80"') + campo('observacao', 'Observação (opcional)', 'maxlength="300"'), 'novoProcesso', (f) => f);
+  if (b.dataset.novo === 'operacao') janela('Nova operação', campo('cliente', 'Cedente (quem vende o direito)', 'required maxlength="120"') + `<label>Tipo de ativo<select name="tipo">${['Acordo trabalhista', 'Acordo cível', 'RPV previdenciária'].map((x) => `<option>${x}</option>`).join('')}</select></label>` + campo('numero', 'Número do processo (opcional)', 'maxlength="40"') + campo('devedor', 'Quem vai pagar', 'required maxlength="120"') + campo('valor_ativo', 'Valor do ativo (R$)', 'type="number" min="1" step="0.01" required') + campo('observacao', 'Observação (opcional)', 'maxlength="300"'), 'novaOperacao', (f) => f);
+  if (b.dataset.novo === 'investidor') janela('Novo investidor', campo('nome', 'Nome', 'required maxlength="120"') + campo('telefone', 'Telefone (opcional)', 'type="tel" maxlength="30"') + campo('email', 'E-mail (opcional)', 'type="email" maxlength="120"'), 'novoInvestidor', (f) => f);
+  if (b.dataset.ativo) {
+    const o = achar('ativos', b.dataset.id), info = `<div>${esc(o.tipo)} de ${esc(nomeCli(o.cliente_id))}, valor de <b>${rs(o.valor_ativo)}</b>.</div>`, com = (f) => ({ ...f, id: o.id });
+    if (b.dataset.ativo === 'aprovar') janela('Comprar ativo', info + campo('valor_compra', 'Valor pago ao cedente (R$)', `type="number" min="1" max="${esc(o.valor_ativo)}" step="0.01" required`) + campo('previsao', 'Previsão de recebimento', 'type="date" required') + `<label>Origem do dinheiro<select name="investidor_id"><option value="">Capital próprio (compra direta)</option>${D.investidores.filter((i) => i.ativo === 'sim').map((i) => `<option value="${esc(i.id)}">${esc(i.nome)} (investidor)</option>`).join('')}</select></label>`, 'aprovarOperacao', com);
+    if (b.dataset.ativo === 'recusar') janela('Recusar ativo', info + campo('motivo', 'Motivo', 'required maxlength="300"'), 'recusarOperacao', com);
+    if (b.dataset.ativo === 'receber') janela('Registrar recebimento', info + campo('valor_recebido', 'Valor recebido (R$)', `type="number" min="0" step="0.01" required value="${esc(o.valor_ativo)}"`) + campo('recebido_em', 'Data do recebimento', `type="date" required max="${hoje()}" value="${hoje()}"`), 'receberOperacao', com);
+  }
   if (b.dataset.novo === 'andamento') janela('Novo andamento', campo('data', 'Data', `type="date" required value="${hoje()}"`) + campo('titulo', 'O que aconteceu', 'required maxlength="80"') + campo('detalhe', 'Detalhe (opcional)', 'maxlength="300"') + campo('proximo_passo', 'Novo próximo passo (se mudou)', 'maxlength="80"') + campo('prazo', 'Novo prazo (se mudou)', 'type="date"'), 'novoAndamento', (f) => ({ ...f, processo_id: location.hash.split('/')[1] }));
 });
 addEventListener('hashchange', () => { desenhar(); scrollTo(0, 0); });
